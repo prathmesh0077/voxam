@@ -1,0 +1,93 @@
+:root {
+  --motion-fast: 140ms;
+  --motion-control: 210ms;
+  --motion-enter: 320ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-settle: cubic-bezier(.22, 1.18, .42, 1);
+  --control-transition: background-color var(--motion-control) ease, color var(--motion-fast) ease,
+    box-shadow var(--motion-control) ease, border-color var(--motion-control) ease,
+    translate var(--motion-control) var(--ease-settle), scale var(--motion-control) var(--ease-settle);
+}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tabs button { position: relative; }
+.tabs button[aria-current] { box-shadow: none; }
+.tab-indicator { position: absolute; inset: auto 8px 0; height: 3px; background: var(--primary); border-radius: var(--full); transform-origin: left; pointer-events: none; }
+.field:focus-within > span:first-child { color: var(--primary); }
+:where(input, textarea, select):focus-visible { box-shadow: 0 0 0 5px color-mix(in srgb,var(--focus) 16%,transparent); }
+:where(input, textarea, select):user-invalid { outline: 2px solid var(--error); }
+button[aria-busy="true"]::before { content: ''; display: inline-block; width: .8em; height: .8em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; margin-inline-end: .5em; vertical-align: -.06em; }
+.loading-state { color: var(--subtle); padding-block: .6rem 1rem; }
+.skeleton-line { position: relative; overflow: hidden; width: min(21rem,82%); height: .55rem; margin-top: .65rem; background: var(--surface-muted); border-radius: var(--full); }
+.skeleton-line:last-child { width: min(13rem,55%); }
+.score-track { width: 100%; min-width: 7rem; height: 5px; border-radius: 5px; overflow: hidden; background: var(--surface-muted); }
+.score-track i { display: block; height: 100%; border-radius: inherit; background: var(--primary); transform-origin: left; }
+.result-score { max-width: 20rem; }
+.profile-action[aria-checked="true"] .profile-switch { justify-content: flex-start; }
+.profile-action[aria-checked="true"] .profile-switch::after { translate: 14px 0; }
+.agent-mouth { position: absolute; top: 62%; left: 43%; width: 14%; height: 8%; border-radius: 50%; background: #00254D; transform: scale(.72,.17); }
+.voice-agent[data-state="speaking"] .agent-mouth { transform: scale(.85,.52); }
+.voice-agent[data-state="evaluating"] .agent-eyes { translate: 0 5%; }
+.interview-state { border-radius: var(--full); background: var(--surface-muted); }
+.interview-agent:is([data-state="thinking"],[data-state="evaluating"]) .interview-state { color: var(--pending-ink); background: var(--pending-bg); }
+.interview-agent[data-state="speaking"] .interview-state { color: var(--on-mist); background: var(--mist); }
+.listening-meter i:nth-child(4) { height: 14px; }
+@keyframes motion-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes motion-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes motion-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(1turn); } }
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes breathe { 50% { transform: translateY(-2px) scale(1.012); } }
+@keyframes voice-rise { from { transform: scaleY(.6); opacity: .3; } }
+@keyframes score-fill { from { scale: 0 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  button, a, summary, .class-swatch, input, textarea, select { transition: var(--control-transition); }
+  .workspace-attempt, .evaluation { transition: background-color var(--motion-control) ease; }
+  .field > span, .interview-state, .profile-switch, .profile-switch::after, .class-color-preview { transition: var(--control-transition); }
+  .app { transition: grid-template-columns var(--motion-control) var(--ease-out); }
+  .profile-switch::after { transition: translate var(--motion-control) var(--ease-settle); }
+  :is(button:enabled,summary,.class-card,.nav a,.class-toolbar-button,.profile-action):active,
+  .class-swatches label:active .class-swatch { scale: .975; translate: 0 0; transition-duration: 70ms; }
+  .page, .welcome-form, .exam-page, .motion-section, .notice, .interview-question,
+  .empty, .evaluation-attempts, .interview-confirm, .welcome-form form, section.panel:has(> form),
+  .stack > article, .class-grid > a, .plain-list > li { animation: motion-enter var(--motion-enter) var(--ease-out) backwards; }
+  :is(.stack,.plain-list,.class-grid) > :nth-child(2) { animation-delay: 30ms; }
+  :is(.stack,.plain-list,.class-grid) > :nth-child(3) { animation-delay: 55ms; }
+  :is(.stack,.plain-list,.class-grid) > :nth-child(n+4) { animation-delay: 75ms; }
+  .voice-decoration span { animation: voice-rise 650ms var(--ease-settle) backwards; }
+  .skeleton-line::after { content: ''; display: block; height: 100%; background: linear-gradient(100deg,transparent,var(--surface),transparent); animation: shimmer 1.6s ease-in-out infinite; }
+  button[aria-busy="true"]::before { animation: spin .85s linear infinite; }
+  .classroom-dialog[open], .evaluation-menu[open] .evaluation-menu-items { animation: motion-pop var(--motion-control) var(--ease-out); }
+  .classroom-dialog[open]::backdrop, .interview-state > span { animation: motion-fade var(--motion-control) ease; }
+  .profile-dropdown {
+    transform-origin: top right;
+    transition: opacity var(--motion-fast) ease, transform var(--motion-control) var(--ease-out), display var(--motion-control) allow-discrete;
+  }
+  .profile-dropdown[hidden] { opacity: 0; transform: translateY(-4px) scale(.98); pointer-events: none; }
+  @starting-style { .profile-dropdown:not([hidden]) { opacity: 0; transform: translateY(-4px) scale(.98); } }
+  .score-track i { animation: score-fill 420ms var(--ease-out); transition: scale 420ms var(--ease-out); }
+  .voice-agent[data-state="idle"], .voice-agent[data-state="listening"] { animation: breathe 4.4s ease-in-out infinite; }
+  .voice-agent[data-state="evaluating"] .agent-shine { animation: agent-pulse 1.8s ease-in-out infinite; }
+  .agent-mouth { transition: transform 100ms ease-out; }
+  .voice-agent[data-state="speaking"][data-analyser="true"] .agent-mouth { transform: scale(calc(.8 + var(--voice-level)*.3),calc(.17 + var(--voice-level)*1.45)); }
+  .voice-agent[data-state="speaking"][data-analyser="false"] .agent-mouth { animation: listening-level .28s ease-in-out infinite alternate; }
+  .listening-meter i { transform: scaleY(calc(.24 + var(--mic-level,0)*.76)); transition: transform 90ms ease-out; }
+}
+.nav a { position: relative; }
+.nav a[data-tooltip]::after {
+  content: attr(data-tooltip); position: absolute; z-index: 3; left: calc(100% + .4rem); top: 50%;
+  transform: translateY(-50%); padding: .3rem .65rem; color: var(--ink); background: var(--surface-raised);
+  box-shadow: var(--popup-shadow); border-radius: 8px; opacity: 0; visibility: hidden; pointer-events: none; white-space: nowrap;
+}
+.nav a[data-tooltip]:focus-visible::after { opacity: 1; visibility: visible; }
+@media (hover:hover) {
+  .nav a[data-tooltip]:hover::after { opacity: 1; visibility: visible; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) {
+    animation-duration: var(--motion-control); animation-timing-function: var(--ease-out);
+  }
+  ::view-transition { pointer-events: none; }
+  .nav a[data-tooltip]::after { transition: opacity var(--motion-fast),visibility var(--motion-fast); }
+}

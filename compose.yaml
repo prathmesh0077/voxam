@@ -1,0 +1,39 @@
+services:
+  db:
+    image: docker.io/library/postgres:17-alpine
+    environment:
+      POSTGRES_DB: voxam
+      POSTGRES_USER: voxam
+      POSTGRES_PASSWORD: ${VOXAM_DB_PASSWORD:?Set VOXAM_DB_PASSWORD in .env}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "voxam", "-d", "voxam"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  app:
+    image: localhost/voxam:local
+    build: .
+    env_file: .env
+    environment:
+      VOXAM_DB_URL: ${VOXAM_DB_URL:-postgresql://db:5432/voxam}
+      VOXAM_DB_USER: ${VOXAM_DB_USER:-voxam}
+      VOXAM_PORT: 8080
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: ${SERVER_SERVLET_SESSION_COOKIE_SECURE:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${VOXAM_PORT:-8080}:8080"
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+volumes:
+  database:
+  data:
